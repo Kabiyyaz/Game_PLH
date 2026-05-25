@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Nunito', sans-serif; }
+    .slide { display: none; height: 100%; width: 100%; overflow-y: auto; position: relative; }
+    .slide.active { display: flex; flex-direction: column; }
+    .bubble-title { font-family: 'Bubblegum Sans', cursive; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(120px) rotate(720deg); opacity: 0; } }
+    @keyframes bounce-pop { 0% { transform: scale(0.3) rotate(0); opacity: 0; } 50% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .anim-float { animation: float 3s ease-in-out infinite; }
+    .anim-bounce-pop { animation: bounce-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-shake { animation: shake 0.4s ease-in-out; }
+    .anim-pop { animation: pop 0.5s ease-out forwards; }
+    .anim-wiggle { animation: wiggle 2s ease-in-out infinite; }
+    .anim-slide { animation: slideUp 0.6s ease-out forwards; }
+    .anim-slide-d1 { animation: slideUp 0.6s ease-out 0.1s forwards; opacity: 0; }
+    .anim-slide-d2 { animation: slideUp 0.6s ease-out 0.2s forwards; opacity: 0; }
+    .anim-slide-d3 { animation: slideUp 0.6s ease-out 0.3s forwards; opacity: 0; }
+    .anim-slide-d4 { animation: slideUp 0.6s ease-out 0.4s forwards; opacity: 0; }
+    .nav-btn { transition: all 0.2s; }
+    .nav-btn:hover { transform: scale(1.1); }
+    .nav-btn:active { transform: scale(0.95); }
+    .progress-dot { width: 12px; height: 12px; border-radius: 50%; transition: all 0.3s; }
+    .confetti-piece { position: fixed; width: 8px; height: 8px; border-radius: 2px; animation: confetti 1.5s ease-out forwards; pointer-events: none; }
+    .whiteboard { background: linear-gradient(180deg, #f8f8f0 0%, #f0efe6 100%); border: 4px solid #8B7355; border-radius: 8px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.1); }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full">
+  <div id="app" class="h-full w-full relative overflow-hidden" style="background:#FFF7ED"><!-- Progress Bar -->
+   <div id="progressBar" class="absolute top-0 left-0 right-0 z-50 flex items-center justify-center gap-1.5 py-2 px-4" style="background:rgba(255,247,237,0.9);backdrop-filter:blur(4px)"></div><!-- Navigation -->
+   <div class="absolute bottom-4 left-0 right-0 z-50 flex justify-center gap-3 px-4"><button onclick="prevSlide()" class="nav-btn flex items-center gap-1 px-5 py-2.5 rounded-full font-bold text-white shadow-lg" style="background:#F97316"> <i data-lucide="chevron-left" style="width:20px;height:20px"></i> Kembali </button> <button onclick="nextSlide()" class="nav-btn flex items-center gap-1 px-5 py-2.5 rounded-full font-bold text-white shadow-lg" style="background:#8B5CF6"> Lanjut <i data-lucide="chevron-right" style="width:20px;height:20px"></i> </button>
+   </div><!-- SLIDE 0: Cover -->
+   <div class="slide active" data-slide="0">
+    <div class="flex-1 flex flex-col items-center justify-center p-6 pb-20 pt-12 text-center">
+     <div class="anim-float mb-4" style="font-size:5rem">
+      📝
+     </div>
+     <h1 id="mainTitle" class="bubble-title anim-pop text-4xl sm:text-5xl md:text-6xl font-bold mb-3" style="color:#7C3AED">Balapan Deskripsi</h1>
+     <p class="anim-slide-d1 text-lg sm:text-xl font-bold rounded-full px-6 py-2 text-white mb-4" style="background:linear-gradient(135deg,#F97316,#EAB308)">Kelas 4 SD 🎒</p>
+     <div class="anim-slide-d2 flex gap-3 text-3xl mb-4"><span class="anim-wiggle" style="animation-delay:0s">⚡</span> <span class="anim-wiggle" style="animation-delay:0.3s">🏁</span> <span class="anim-wiggle" style="animation-delay:0.6s">🎯</span> <span class="anim-wiggle" style="animation-delay:0.9s">🏆</span>
+     </div>
+     <p id="teacherLine" class="anim-slide-d3 text-base font-semibold" style="color:#6B7280">Mari bermain &amp; belajar bersama!</p>
+     <div class="anim-slide-d4 mt-4 flex items-center gap-2 text-sm font-bold text-white px-4 py-2 rounded-full" style="background:#8B5CF6"><i data-lucide="arrow-right" style="width:16px;height:16px"></i> Klik "Lanjut" untuk mulai!
+     </div>
+    </div>
+   </div><!-- SLIDE 1: Balapan Deskripsi -->
+   <div class="slide" data-slide="1">
+    <div class="flex-1 flex flex-col items-center p-5 pb-20 pt-12 overflow-y-auto">
+     <div class="w-full max-w-2xl">
+      <div class="text-center mb-3"><span class="text-4xl">🏁</span>
+       <h2 class="bubble-title text-3xl sm:text-4xl font-bold mt-1" style="color:#DC2626">Balapan Deskripsi Esai!</h2>
+       <p class="text-sm font-bold" style="color:#6B7280">4 Soal, 60 detik per soal, rebutan poin! 🏆</p>
+      </div>
+      <div id="essayContainer" class="w-full"><!-- Setup Phase -->
+       <div id="essaySetup" class="space-y-3">
+        <div class="p-4 rounded-xl shadow" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)">
+         <p class="font-extrabold text-lg mb-2" style="color:#92400E">📜 Aturan Permainan:</p>
+         <div class="space-y-1.5 text-sm font-semibold" style="color:#78350F">
+          <p>1️⃣ Bergabunglah kembali bersama kelompok kalian, kemudian setiap kelompok akan dibagi menjadi 4 tim yaitu tim kuning, hijau, jingga, dan merah muda sesuai arahan guru.
+          <p>2️⃣ Guru akan menampilkan soal di depan kelas melalui proyektor.
+          <p>3️⃣ Setiap tim berbaris memanjang ke belakang untuk mengerjakan soal secara bergantian di papan tulis.
+          <p>4️⃣ Terdapat 4 soal. Setiap soal dikerjakan dalam waktu 60 detik. Jika sudah selesai lebih cepat, tim dapat melanjutkan ke soal berikutnya.
+          <p>5️⃣ Tim yang paling cepat dan menjawab dengan benar akan menjadi pemenang.
+         </div>
+        </div><button onclick="startEssayRace()" class="w-full nav-btn py-3 rounded-xl font-extrabold text-xl text-white shadow-lg" style="background:linear-gradient(135deg,#EF4444,#F97316)">🚀 Mulai Balapan!</button>
+       </div><!-- Game Phase -->
+       <div id="essayGame" class="hidden">
+        <p class="text-center font-bold mb-3" style="color:#6B7280">Soal Berbeda per Tim - Ganti Kapan Saja!</p>
+        <div class="grid grid-cols-2 gap-3 mb-4"><!-- Tim Merah -->
+         <div class="p-4 rounded-xl shadow-lg" style="background:linear-gradient(135deg,#FEF08A,#FDEF0D)">
+          <div class="text-center mb-3">
+           <p class="text-xs font-bold" style="color:#6B7280">TIM 💛 KUNING</p>
+           <p id="essayQNum1" class="font-extrabold text-2xl" style="color:#B45309">1</p>
+           <p id="essayTimer1" class="font-extrabold text-2xl" style="color:#EF4444">60</p>
+          </div>
+          <div class="whiteboard p-3 mb-2 min-h-[80px] flex flex-col items-center justify-center border-2" style="border-color:#8B7355">
+           <p id="essayPrompt1" class="text-center font-bold text-sm" style="color:#78716C;font-size:0.9rem">Deskripsikan...</p>
+          </div>
+          <p id="essayScore1" class="font-extrabold text-2xl text-center mb-2" style="color:#B45309">0 Poin</p>
+          <div class="flex gap-2 flex-col"><button onclick="addEssayScore(1)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-sm shadow" style="background:#EAB308">✓ +1 Poin</button> <button onclick="nextEssayQuestion(1)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-xs shadow" style="background:#B45309">⏭️ Soal Baru</button>
+          </div>
+         </div><!-- Tim Biru -->
+         <div class="p-4 rounded-xl shadow-lg" style="background:linear-gradient(135deg,#DCFCE7,#BBEFB0)">
+          <div class="text-center mb-3">
+           <p class="text-xs font-bold" style="color:#6B7280">TIM 💚 HIJAU</p>
+           <p id="essayQNum2" class="font-extrabold text-2xl" style="color:#16A34A">1</p>
+           <p id="essayTimer2" class="font-extrabold text-2xl" style="color:#EF4444">60</p>
+          </div>
+          <div class="whiteboard p-3 mb-2 min-h-[80px] flex flex-col items-center justify-center border-2" style="border-color:#8B7355">
+           <p id="essayPrompt2" class="text-center font-bold text-sm" style="color:#78716C;font-size:0.9rem">Deskripsikan...</p>
+          </div>
+          <p id="essayScore2" class="font-extrabold text-2xl text-center mb-2" style="color:#16A34A">0 Poin</p>
+          <div class="flex gap-2 flex-col"><button onclick="addEssayScore(2)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-sm shadow" style="background:#22C55E">✓ +1 Poin</button> <button onclick="nextEssayQuestion(2)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-xs shadow" style="background:#16A34A">⏭️ Soal Baru</button>
+          </div>
+         </div><!-- Tim Jingga -->
+         <div class="p-4 rounded-xl shadow-lg" style="background:linear-gradient(135deg,#FFEDD5,#FED7AA)">
+          <div class="text-center mb-3">
+           <p class="text-xs font-bold" style="color:#6B7280">TIM 🧡 JINGGA</p>
+           <p id="essayQNum3" class="font-extrabold text-2xl" style="color:#C2410C">1</p>
+           <p id="essayTimer3" class="font-extrabold text-2xl" style="color:#EF4444">60</p>
+          </div>
+          <div class="whiteboard p-3 mb-2 min-h-[80px] flex flex-col items-center justify-center border-2" style="border-color:#8B7355">
+           <p id="essayPrompt3" class="text-center font-bold text-sm" style="color:#78716C;font-size:0.9rem">Deskripsikan...</p>
+          </div>
+          <p id="essayScore3" class="font-extrabold text-2xl text-center mb-2" style="color:#C2410C">0 Poin</p>
+          <div class="flex gap-2 flex-col"><button onclick="addEssayScore(3)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-sm shadow" style="background:#F97316">✓ +1 Poin</button> <button onclick="nextEssayQuestion(3)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-xs shadow" style="background:#C2410C">⏭️ Soal Baru</button>
+          </div>
+         </div><!-- Tim Merah Muda -->
+         <div class="p-4 rounded-xl shadow-lg" style="background:linear-gradient(135deg,#FCE7F3,#FBCFE8)">
+          <div class="text-center mb-3">
+           <p class="text-xs font-bold" style="color:#6B7280">TIM 💕 MERAH MUDA </p>
+           <p id="essayQNum4" class="font-extrabold text-2xl" style="color:#BE185D">1</p>
+           <p id="essayTimer4" class="font-extrabold text-2xl" style="color:#EF4444">60</p>
+          </div>
+          <div class="whiteboard p-3 mb-2 min-h-[80px] flex flex-col items-center justify-center border-2" style="border-color:#8B7355">
+           <p id="essayPrompt4" class="text-center font-bold text-sm" style="color:#78716C;font-size:0.9rem">Deskripsikan...</p>
+          </div>
+          <p id="essayScore4" class="font-extrabold text-2xl text-center mb-2" style="color:#BE185D">0 Poin</p>
+          <div class="flex gap-2 flex-col"><button onclick="addEssayScore(4)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-sm shadow" style="background:#EC4899">✓ +1 Poin</button> <button onclick="nextEssayQuestion(4)" class="w-full px-3 py-2 rounded-lg font-bold text-white text-xs shadow" style="background:#BE185D">⏭️ Soal Baru</button>
+          </div>
+         </div>
+        </div>
+        <div class="flex gap-2 justify-center"><button onclick="endEssayRace()" class="nav-btn px-6 py-2 rounded-full font-bold text-white shadow text-sm" style="background:#6B7280">🛑 Selesai Semua</button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- SLIDE 2: Hasil Akhir -->
+   <div class="slide" data-slide="2">
+    <div class="flex-1 flex flex-col items-center justify-center p-6 pb-20 pt-12 text-center overflow-y-auto">
+     <div class="text-6xl mb-6 anim-bounce-pop">
+      🏆
+     </div>
+     <h2 id="finalWinner" class="bubble-title text-4xl sm:text-5xl md:text-6xl font-bold anim-pop mb-4" style="color:#7C3AED">Juara!</h2>
+     <div class="mt-6 p-8 rounded-2xl shadow-2xl max-w-md w-full anim-slide-d1" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)">
+      <p class="text-2xl font-extrabold mb-4" style="color:#92400E">🎯 Hasil Akhir</p>
+      <div class="grid grid-cols-2 gap-4 mb-6">
+       <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.7)">
+        <p class="text-sm font-bold mb-2" style="color:#6B7280">Tim 💛 Kuning</p>
+        <p id="finalScore1" class="font-extrabold text-3xl" style="color:#B45309">0</p>
+       </div>
+       <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.7)">
+        <p class="text-sm font-bold mb-2" style="color:#6B7280">Tim 💚 Hijau</p>
+        <p id="finalScore2" class="font-extrabold text-3xl" style="color:#16A34A">0</p>
+       </div>
+       <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.7)">
+        <p class="text-sm font-bold mb-2" style="color:#6B7280">Tim 🧡 Jingga</p>
+        <p id="finalScore3" class="font-extrabold text-3xl" style="color:#C2410C">0</p>
+       </div>
+       <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.7)">
+        <p class="text-sm font-bold mb-2" style="color:#6B7280">Tim 💕 Merah Muda</p>
+        <p id="finalScore4" class="font-extrabold text-3xl" style="color:#BE185D">0</p>
+       </div>
+      </div>
+      <div class="border-t-2 border-yellow-600 pt-4" style="border-color:#92400E">
+       <p id="finalTimeInfo" class="font-bold text-sm mb-2" style="color:#78350F">⏱️ <span id="finalTime">0</span> detik waktu bermain</p>
+       <p id="finalQuestionsInfo" class="font-bold text-xs" style="color:#78350F">📝 <span id="finalQuestions">0</span> soal diselesaikan</p>
+      </div>
+     </div>
+     <div class="anim-slide-d2 mt-8 flex gap-4 text-4xl"><span class="anim-wiggle" style="animation-delay:0s">🎉</span> <span class="anim-wiggle" style="animation-delay:0.2s">⭐</span> <span class="anim-wiggle" style="animation-delay:0.4s">🎊</span>
+     </div><button onclick="goToSlide(1)" class="anim-slide-d3 mt-6 nav-btn px-6 py-3 rounded-full font-bold text-white shadow-lg" style="background:#10B981">🔄 Main Lagi</button>
+    </div>
+   </div><!-- SLIDE 3: Penutup -->
+   <div class="slide" data-slide="3">
+    <div class="flex-1 flex flex-col items-center justify-center p-6 pb-20 pt-12 text-center">
+     <div class="text-5xl mb-4 anim-float">
+      🌟
+     </div>
+     <h2 class="bubble-title text-3xl sm:text-5xl md:text-6xl font-bold anim-pop" style="color:#7C3AED">Kamu Hebat!</h2>
+     <p class="mt-3 text-lg font-bold anim-slide-d1" style="color:#4B5563">Terima kasih sudah bermain! 🎉</p>
+     <div class="anim-slide-d2 mt-6 p-5 rounded-2xl shadow-lg max-w-md" style="background:linear-gradient(135deg,#EDE9FE,#FCE7F3)">
+      <p class="font-extrabold text-base" style="color:#5B21B6">🎯 Ingat kunci utamanya:</p>
+      <div class="mt-3 space-y-1.5 text-sm font-bold" style="color:#6B21A8">
+       <p>✅ Gunakan kata sifat</p>
+       <p>✅ Libatkan pancaindra</p>
+       <p>✅ Kalimat lengkap &amp; detail</p>
+       <p>✅ Deskripsikan dengan penuh imajinasi!</p>
+      </div>
+     </div>
+     <div class="anim-slide-d3 mt-6 flex gap-2 text-4xl"><span class="anim-wiggle" style="animation-delay:0s">🎉</span> <span class="anim-wiggle" style="animation-delay:0.2s">⭐</span> <span class="anim-wiggle" style="animation-delay:0.4s">🏆</span> <span class="anim-wiggle" style="animation-delay:0.6s">🎊</span>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+// State
+let current = 0;
+const totalSlides = 4;
+let essayTimers = [null, null, null, null];
+let essayTimes = [60, 60, 60, 60];
+let essayQIdxs = [0, 0, 0, 0];
+let essayScores = [0, 0, 0, 0];
+let essayStartTimes = [0, 0, 0, 0];
+let essayEndTimes = [0, 0, 0, 0];
+
+const essayQuestions = [
+  { q: '🔍 Apa pengertian teks deskripsi?', hint: 'Jelaskan secara singkat apa itu teks deskripsi!' },
+  { q: '🌍 Sebutkan 3 ciri-ciri teks deskripsi!', hint: 'Sebutkan secara singkat 3 ciri-ciri teks deskripsi!' },
+  { q: '🏫 Sebutkan 3 struktur teks deskripsi beserta pengertiannya secara singkat!', hint: 'Sebutkan secara singkat 3 struktur teks deskripsi beserta pengertiannya!' },
+  { q: '💚 Tuliskan 2 kalimat deskripsi tentang kucing!', hint: 'Silakan tulis 2 kalimat deskripsi tentang kucing!' }
+];
+
+// Default config
+const defaultConfig = {
+  main_title: 'Balapan Deskripsi',
+  teacher_name: '',
+  background_color: '#FFF7ED',
+  surface_color: '#FFFFFF',
+  text_color: '#1F2937',
+  primary_color: '#7C3AED',
+  accent_color: '#F97316'
+};
+
+function applyConfig(config) {
+  const c = { ...defaultConfig, ...config };
+  document.getElementById('app').style.background = c.background_color;
+  document.getElementById('mainTitle').textContent = c.main_title;
+  const teacherLine = document.getElementById('teacherLine');
+  teacherLine.textContent = c.teacher_name ? `Guru: ${c.teacher_name}` : 'Mari bermain & belajar bersama!';
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+      { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } }
+    ],
+    borderables: [],
+    fontEditable: undefined,
+    fontSizeable: undefined
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['main_title', config.main_title || defaultConfig.main_title],
+    ['teacher_name', config.teacher_name || defaultConfig.teacher_name]
+  ])
+});
+
+// Progress dots
+function buildProgress() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot';
+    dot.style.background = i === current ? '#7C3AED' : '#D1D5DB';
+    dot.style.transform = i === current ? 'scale(1.3)' : 'scale(1)';
+    dot.style.cursor = 'pointer';
+    dot.onclick = () => goToSlide(i);
+    bar.appendChild(dot);
+  }
+}
+
+function goToSlide(n) {
+  if (n < 0 || n >= totalSlides) return;
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-slide="${n}"]`).classList.add('active');
+  current = n;
+  buildProgress();
+}
+
+function nextSlide() { goToSlide(current + 1); }
+function prevSlide() { goToSlide(current - 1); }
+
+// Essay Race
+function startEssayRace() {
+  document.getElementById('essaySetup').classList.add('hidden');
+  document.getElementById('essayGame').classList.remove('hidden');
+  essayQIdxs = [0, 0, 0, 0];
+  essayScores = [0, 0, 0, 0];
+  essayTimes = [60, 60, 60, 60];
+  essayStartTimes = [Date.now(), Date.now(), Date.now(), Date.now()];
+  updateEssayUI(1);
+  updateEssayUI(2);
+  updateEssayUI(3);
+  updateEssayUI(4);
+  startEssayTimer(1);
+  startEssayTimer(2);
+  startEssayTimer(3);
+  startEssayTimer(4);
+}
+
+function startEssayTimer(team) {
+  if (essayTimers[team - 1]) clearInterval(essayTimers[team - 1]);
+  essayTimes[team - 1] = 60;
+  document.getElementById(`essayTimer${team}`).textContent = 60;
+  
+  essayTimers[team - 1] = setInterval(() => {
+    essayTimes[team - 1]--;
+    document.getElementById(`essayTimer${team}`).textContent = essayTimes[team - 1];
+    const timerEl = document.getElementById(`essayTimer${team}`);
+    if (essayTimes[team - 1] <= 20) { timerEl.style.color = '#EF4444'; }
+    if (essayTimes[team - 1] <= 0) { 
+      clearInterval(essayTimers[team - 1]);
+      essayEndTimes[team - 1] = Date.now();
+      document.getElementById(`essayPrompt${team}`).innerHTML = '⏰ <strong>Waktu habis!</strong>'; 
+    }
+  }, 1000);
+}
+
+function updateEssayUI(team) {
+  const q = essayQuestions[essayQIdxs[team - 1]];
+  document.getElementById(`essayQNum${team}`).textContent = essayQIdxs[team - 1] + 1;
+  document.getElementById(`essayPrompt${team}`).innerHTML = `<strong>${q.q}</strong><br><small style="color:#6B7280">💡 Hint: ${q.hint}</small>`;
+  document.getElementById(`essayTimer${team}`).style.color = '#EF4444';
+  document.getElementById(`essayScore${team}`).textContent = essayScores[team - 1] + ' Poin';
+}
+
+function addEssayScore(team) {
+  essayScores[team - 1] += 1;
+  document.getElementById(`essayScore${team}`).textContent = essayScores[team - 1] + ' Poin';
+  const el = document.getElementById(`essayScore${team}`);
+  el.style.transform = 'scale(1.3)';
+  playCorrectSound();
+  fireConfetti();
+  setTimeout(() => el.style.transform = 'scale(1)', 200);
+}
+
+function nextEssayQuestion(team) {
+  essayQIdxs[team - 1]++;
+  if (essayQIdxs[team - 1] >= essayQuestions.length) {
+    essayQIdxs[team - 1] = essayQuestions.length - 1;
+    return;
+  }
+  clearInterval(essayTimers[team - 1]);
+  updateEssayUI(team);
+  startEssayTimer(team);
+}
+
+function endEssayRace() {
+  clearInterval(essayTimers[0]);
+  clearInterval(essayTimers[1]);
+  clearInterval(essayTimers[2]);
+  clearInterval(essayTimers[3]);
+  if (!essayEndTimes[0]) essayEndTimes[0] = Date.now();
+  if (!essayEndTimes[1]) essayEndTimes[1] = Date.now();
+  if (!essayEndTimes[2]) essayEndTimes[2] = Date.now();
+  if (!essayEndTimes[3]) essayEndTimes[3] = Date.now();
+  
+  const totalTime1 = Math.floor((essayEndTimes[0] - essayStartTimes[0]) / 1000);
+  const totalTime2 = Math.floor((essayEndTimes[1] - essayStartTimes[1]) / 1000);
+  const totalTime3 = Math.floor((essayEndTimes[2] - essayStartTimes[2]) / 1000);
+  const totalTime4 = Math.floor((essayEndTimes[3] - essayStartTimes[3]) / 1000);
+  
+  document.getElementById('essayGame').classList.add('hidden');
+  
+  const maxScore = Math.max(...essayScores);
+  const winners = [];
+  if (essayScores[0] === maxScore) winners.push('💛 Kuning');
+  if (essayScores[1] === maxScore) winners.push('💚 Hijau');
+  if (essayScores[2] === maxScore) winners.push('🧡 Jingga');
+  if (essayScores[3] === maxScore) winners.push('💕 Merah Muda');
+  
+  const winnerTeam = winners.length === 4 ? 'Semua Tim Seri' : 'Tim ' + winners.join(', Tim ');
+  
+  document.getElementById('finalWinner').textContent = `${winnerTeam} Juara! 🏆`;
+  document.getElementById('finalScore1').textContent = essayScores[0];
+  document.getElementById('finalScore2').textContent = essayScores[1];
+  document.getElementById('finalScore3').textContent = essayScores[2];
+  document.getElementById('finalScore4').textContent = essayScores[3];
+  
+  document.getElementById('finalTimeInfo').innerHTML = `⏱️ <strong>Kuning:</strong> ${totalTime1}s | <strong>Hijau:</strong> ${totalTime2}s | <strong>Jingga:</strong> ${totalTime3}s | <strong>Merah Muda:</strong> ${totalTime4}s`;
+  document.getElementById('finalQuestionsInfo').innerHTML = `📝 <strong>Kuning:</strong> ${essayQIdxs[0]} | <strong>Hijau:</strong> ${essayQIdxs[1]} | <strong>Jingga:</strong> ${essayQIdxs[2]} | <strong>Merah Muda:</strong> ${essayQIdxs[3]}`;
+  
+  goToSlide(2);
+}
+
+function resetEssayRace() {
+  document.getElementById('essayGame').classList.add('hidden');
+  document.getElementById('essaySetup').classList.remove('hidden');
+  essayQIdxs = [0, 0, 0, 0];
+  essayScores = [0, 0, 0, 0];
+  goToSlide(1);
+}
+
+// Sound effects
+function playCorrectSound() {
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [800, 1000, 1200];
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+    osc.start(audioCtx.currentTime + i * 0.1);
+    osc.stop(audioCtx.currentTime + i * 0.1 + 0.15);
+  });
+}
+
+function fireConfetti() {
+  const container = document.body;
+  const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8'];
+  for (let i = 0; i < 30; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti-piece';
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.top = '50%';
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDelay = Math.random() * 0.3 + 's';
+    container.appendChild(confetti);
+    setTimeout(() => confetti.remove(), 2000);
+  }
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextSlide();
+  if (e.key === 'ArrowLeft') prevSlide();
+});
+
+buildProgress();
+lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fdfeea9902fd98b',t:'MTc3OTE2MDQ3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
